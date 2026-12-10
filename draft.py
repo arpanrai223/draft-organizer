@@ -1,0 +1,39 @@
+# draft.py: core Fearless Draft logic
+
+CHAMPIONS = {
+    "Aatrox": ["top"], "Camille": ["top"], "Ornn": ["top"],
+    "Lee Sin": ["jungle"], "Vi": ["jungle"], "Sejuani": ["jungle"],
+    "Ahri": ["mid"], "Syndra": ["mid"], "Azir": ["mid"],
+    "Jinx": ["bottom"], "Kai'Sa": ["bottom"], "Ezreal": ["bottom"],
+    "Thresh": ["support"], "Nautilus": ["support"], "Lulu": ["support"],
+}
+
+class Series:
+    def __init__(self, best_of=3, lock_both_teams=True):
+        self.best_of = best_of
+        self.lock_both_teams = lock_both_teams  # rules vary by tournament
+        self.games = []  # each game: {"team_a": [...], "team_b": [...]}
+
+    def record_game(self, team_a_picks, team_b_picks):
+        if len(self.games) >= self.best_of:
+            raise ValueError("Series is already finished")
+        self.games.append({"team_a": team_a_picks, "team_b": team_b_picks})
+
+    def locked(self, team="team_a"):
+        locked = set()
+        for game in self.games:
+            locked.update(game[team])
+            if self.lock_both_teams:
+                other = "team_b" if team == "team_a" else "team_a"
+                locked.update(game[other])
+        return locked
+
+    def available(self, team="team_a", role=None, current_bans=()):
+        blocked = self.locked(team) | set(current_bans)
+        return [name for name, roles in CHAMPIONS.items()
+                if name not in blocked and (role is None or role in roles)]
+
+    def summary(self, team="team_a"):
+        total = len(CHAMPIONS)
+        locked = len(self.locked(team))
+        return {"total": total, "locked": locked, "available": total - locked}
