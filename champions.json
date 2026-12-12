@@ -1,0 +1,7 @@
+{
+  "Aatrox": ["top"], "Camille": ["top"], "Ornn": ["top"],
+  "Lee Sin": ["jungle"], "Vi": ["jungle"], "Sejuani": ["jungle"],
+  "Ahri": ["mid"], "Syndra": ["mid"], "Azir": ["mid"],
+  "Jinx": ["bottom"], "Kai'Sa": ["bottom"], "Ezreal": ["bottom"],
+  "Thresh": ["support"], "Nautilus": ["support"], "Lulu": ["support"]
+}

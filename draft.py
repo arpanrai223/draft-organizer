@@ -1,12 +1,12 @@
 # draft.py: core Fearless Draft logic
 
-CHAMPIONS = {
-    "Aatrox": ["top"], "Camille": ["top"], "Ornn": ["top"],
-    "Lee Sin": ["jungle"], "Vi": ["jungle"], "Sejuani": ["jungle"],
-    "Ahri": ["mid"], "Syndra": ["mid"], "Azir": ["mid"],
-    "Jinx": ["bottom"], "Kai'Sa": ["bottom"], "Ezreal": ["bottom"],
-    "Thresh": ["support"], "Nautilus": ["support"], "Lulu": ["support"],
-}
+import json
+from pathlib import Path
+
+DATA_FILE = Path(__file__).parent / "champions.json"
+
+with open(DATA_FILE, encoding="utf-8") as f:
+    CHAMPIONS = json.load(f)
 
 class Series:
     def __init__(self, best_of=3, lock_both_teams=True):
