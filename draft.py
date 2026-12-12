@@ -37,3 +37,20 @@ class Series:
         total = len(CHAMPIONS)
         locked = len(self.locked(team))
         return {"total": total, "locked": locked, "available": total - locked}
+
+    def record_game(self, team_a_picks, team_b_picks):
+        if len(self.games) >= self.best_of:
+            raise ValueError("Series is already finished")
+        if len(team_a_picks) != 5 or len(team_b_picks) != 5:
+            raise ValueError("Each team must pick exactly 5 champions")
+        known = set(CHAMPIONS)
+        if not set(team_a_picks) <= known or not set(team_b_picks) <= known:
+            raise ValueError("Unknown champion name")
+        if len(team_a_picks) != len(set(team_a_picks)) or len(team_b_picks) != len(set(team_b_picks)):
+            raise ValueError("A team cannot pick the same champion twice")
+        locked = self.locked()
+        if (set(team_a_picks) | set(team_b_picks)) & locked:
+            raise ValueError("Some champions are already locked from earlier games")
+        if set(team_a_picks) & set(team_b_picks):
+            raise ValueError("A champion cannot be picked by both teams in the same game")
+        self.games.append({"team_a": team_a_picks, "team_b": team_b_picks})
