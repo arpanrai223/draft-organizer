@@ -14,11 +14,6 @@ class Series:
         self.lock_both_teams = lock_both_teams  # rules vary by tournament
         self.games = []  # each game: {"team_a": [...], "team_b": [...]}
 
-    def record_game(self, team_a_picks, team_b_picks):
-        if len(self.games) >= self.best_of:
-            raise ValueError("Series is already finished")
-        self.games.append({"team_a": team_a_picks, "team_b": team_b_picks})
-
     def locked(self, team="team_a"):
         locked = set()
         for game in self.games:
@@ -69,5 +64,8 @@ class Series:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
         # 1. create a new Series with data["best_of"] and data["lock_both_teams"]
+        s = cls(data["best_of"], data["lock_both_teams"])
         # 2. set its games to data["games"]
+        s.games = data["games"]
         # 3. return it
+        return s

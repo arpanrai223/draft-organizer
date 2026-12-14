@@ -1,13 +1,21 @@
 import streamlit as st
-from draft import Series, CHAMPIONS
+from draft import Series
+from pathlib import Path
+
+SAVE_FILE = Path("series.json")
 
 st.title("Fearless Draft Organizer")
 
 if "series" not in st.session_state:
-    st.session_state.series = Series(best_of=3)
-series = st.session_state.series
+   
+    if SAVE_FILE.exists():
+        st.session_state.series = Series.load(SAVE_FILE)
+    else:
+        st.session_state.series = Series(best_of=3)
 
+series = st.session_state.series
 # Dashboard cards
+
 s = series.summary()
 c1, c2, c3 = st.columns(3)
 c1.metric("Total", s["total"])
@@ -27,14 +35,12 @@ team_a = st.multiselect("Team A picks", options, max_selections=5)
 team_b = st.multiselect("Team B picks", options, max_selections=5)
 
 if st.button("Save game"):
-    if set(team_a) & set(team_b):
-        st.error("A champion can't be picked by both teams in the same game")
-    else:
-        try:
-            series.record_game(team_a, team_b)
-            st.rerun()
-        except ValueError as e:
-            st.error(str(e))
+    try:
+        series.record_game(team_a, team_b)
+        series.save(SAVE_FILE)
+        st.rerun()
+    except ValueError as e:
+        st.error(str(e))
 
 st.subheader("Locked champions")
 st.write(sorted(series.locked()))
