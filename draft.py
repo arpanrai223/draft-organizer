@@ -62,20 +62,23 @@ class Series:
 
     def save(self, path):
         data = {
-            "best_of": self.best_of,
-            "lock_both_teams": self.lock_both_teams,
-            "games": self.games,
+            "best_of": self.best_of,                  # how many games the series has
+            "lock_both_teams": self.lock_both_teams,  # the rule setting
+            "games": self.games,                      # every recorded game
+            # JSON can't store sets, so turn each pool into a sorted list
+            "pools": {team: sorted(pool) for team, pool in self.pools.items()},
         }
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        with open(path, "w", encoding="utf-8") as f:  # "w" = write mode
+            json.dump(data, f)                        # write the dictionary as JSON
 
     @classmethod
     def load(cls, path):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        # 1. create a new Series with data["best_of"] and data["lock_both_teams"]
-        s = cls(data["best_of"], data["lock_both_teams"])
-        # 2. set its games to data["games"]
-        s.games = data["games"]
-        # 3. return it
-        return s
+        with open(path, encoding="utf-8") as f:       # default mode is read
+            data = json.load(f)                       # read the JSON back into a dict
+        s = cls(data["best_of"], data["lock_both_teams"])  # build a new Series
+        s.games = data["games"]                       # restore the games
+        # Restore pools, turning each list back into a set.
+        # .get("pools", {}) means older files without pools still load
+        for team, names in data.get("pools", {}).items():
+            s.pools[team] = set(names)
+        return s                                      # hand the finished series back   

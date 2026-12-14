@@ -65,6 +65,29 @@ class TestSaveLoad(unittest.TestCase):
         self.assertEqual(loaded.games, s.games)
         self.assertEqual(loaded.best_of, 5)
 
+    def test_pools_survive_save_and_load(self):
+        # Make a new, empty series
+        s = Series()
+
+        # Give Team A a pool of two champions
+        s.set_pool("team_a", ["Aatrox", "Ahri"])
+
+        # Make a throwaway folder that is deleted automatically afterwards,
+        # so the test never leaves files behind
+        with tempfile.TemporaryDirectory() as folder:
+            # Build the full path of the file we will save to
+            path = Path(folder) / "series.json"
+
+            # Save the series to disk
+            s.save(path)
+
+            # Read it back into a brand-new Series object
+            loaded = Series.load(path)
+
+        # The pool must come back unchanged. We compare with a set
+        # because pools are stored as sets
+        self.assertEqual(loaded.pools["team_a"], {"Aatrox", "Ahri"})
+
 class TestPools(unittest.TestCase):
 
     def test_pool_available_excludes_locked(self):
