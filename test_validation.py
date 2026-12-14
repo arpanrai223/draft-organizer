@@ -65,6 +65,20 @@ class TestSaveLoad(unittest.TestCase):
         self.assertEqual(loaded.games, s.games)
         self.assertEqual(loaded.best_of, 5)
 
+class TestPools(unittest.TestCase):
+
+    def test_pool_available_excludes_locked(self):
+        s = Series()
+        s.set_pool("team_a", ["Aatrox", "Ahri", "Azir"])
+        s.record_game(["Aatrox", "Lee Sin", "Ahri", "Jinx", "Thresh"],
+                      ["Camille", "Vi", "Syndra", "Kai'Sa", "Nautilus"])
+        self.assertEqual(s.pool_available("team_a"), ["Azir"])
+
+    def test_set_pool_rejects_unknown_champion(self):
+        s = Series()
+        with self.assertRaises(ValueError):
+            s.set_pool("team_a", ["Aatrox", "Banana"])
+
 
 if __name__ == "__main__":
     unittest.main()

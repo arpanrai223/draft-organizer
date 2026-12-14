@@ -13,7 +13,17 @@ class Series:
         self.best_of = best_of
         self.lock_both_teams = lock_both_teams  # rules vary by tournament
         self.games = []  # each game: {"team_a": [...], "team_b": [...]}
+        self.pools = {"team_a": set(), "team_b": set()}
 
+    def set_pool(self, team, names):
+        if not set(names) <= set(CHAMPIONS):
+            raise ValueError("Unknown champion name")
+        self.pools[team] = set(names)
+
+    def pool_available(self, team="team_a", role=None):
+        return [name for name in self.available(team, role)
+                if name in self.pools[team]]
+    
     def locked(self, team="team_a"):
         locked = set()
         for game in self.games:
