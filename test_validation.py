@@ -1,6 +1,7 @@
 import unittest
 from draft import Series
-
+import tempfile
+from pathlib import Path
 
 class TestRecordGame(unittest.TestCase):
 
@@ -47,5 +48,23 @@ class TestRecordGame(unittest.TestCase):
             s.record_game(["Aatrox", "Lee Sin", "Ahri", "Jinx", "Thresh"],
                           ["Aatrox", "Vi", "Syndra", "Kai'Sa", "Nautilus"])
         self.assertEqual(len(s.games), 0)
+
+
+class TestSaveLoad(unittest.TestCase):
+    # What it does: it saves a series to a temporary file, loads it back into a new object, 
+    # and checks that the games and best_of match. The temporary folder is deleted afterwards,
+    # so nothing is left behind.
+    def test_save_then_load_keeps_games(self):
+        s = Series(best_of=5)
+        s.record_game(["Aatrox", "Lee Sin", "Ahri", "Jinx", "Thresh"],
+                      ["Camille", "Vi", "Syndra", "Kai'Sa", "Nautilus"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "series.json"
+            s.save(path)
+            loaded = Series.load(path)
+        self.assertEqual(loaded.games, s.games)
+        self.assertEqual(loaded.best_of, 5)
+
+
 if __name__ == "__main__":
     unittest.main()

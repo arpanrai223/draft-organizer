@@ -54,3 +54,20 @@ class Series:
         if set(team_a_picks) & set(team_b_picks):
             raise ValueError("A champion cannot be picked by both teams in the same game")
         self.games.append({"team_a": team_a_picks, "team_b": team_b_picks})
+
+    def save(self, path):
+        data = {
+            "best_of": self.best_of,
+            "lock_both_teams": self.lock_both_teams,
+            "games": self.games,
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        # 1. create a new Series with data["best_of"] and data["lock_both_teams"]
+        # 2. set its games to data["games"]
+        # 3. return it
